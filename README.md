@@ -2,9 +2,15 @@
 
 Paseo 在 Agent 回复中展示 Codex `visualize` 和自定义具名块，按原来的顺序保留正文。在桌面可直接操作预览，手机可在 Paseo 的文件面板操作并返回对话。
 
+![Paseo 对话中 Codex Visualize 生成的构建耗时图表](assets/codex-visualize.png)
+
 ## 安装
 
-从插件目录执行。
+从 GitHub 安装。
+
+    paseo plugin add git:weineel/paseo-visualize
+
+本地开发时从插件目录执行。
 
     paseo plugin add "$PWD"
 

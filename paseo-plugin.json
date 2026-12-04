@@ -8,6 +8,7 @@
     }
   },
   "icon": "assets/icon.png",
+  "media": ["assets/codex-visualize.png"],
   "requirements": {
     "paseo": ">=0.18.2"
   }
