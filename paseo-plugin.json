@@ -1,0 +1,8 @@
+{
+  "id": "paseo-visualize",
+  "name": "Paseo Visualize",
+  "description": "Render named blocks and interactive HTML in Paseo conversations.",
+  "requirements": {
+    "paseo": ">=0.18.2"
+  }
+}
