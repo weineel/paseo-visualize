@@ -5,6 +5,7 @@
   "files": [
     "paseo-plugin.json",
     "OVERVIEW.md",
+    "assets/",
     "index.client.tsx",
     "index.server.ts",
     "client/",
@@ -27,5 +28,5 @@
     "@types/node": "^24.10.1"
   },
   "type": "module",
-  "description": "Render named blocks and interactive HTML in Paseo conversations."
+  "description": "Preview Codex Visualize HTML in Paseo and define custom renderers for named blocks and Markdown fences."
 }

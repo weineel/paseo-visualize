@@ -1,10 +1,8 @@
 # Paseo Visualize
 
-Paseo Visualize renders named blocks inside assistant replies. It ships a rule for Codex Visualize and lets you add rules for Codex block types and named Markdown fences in Settings.
+Preview the HTML linked by Codex Visualize in Paseo conversations. Use Settings to define custom renderers for named Codex blocks and Markdown fences.
 
-Install it on a Paseo daemon with the official plugin CLI. For local development, run the following command from the plugin directory.
-
-    paseo plugin add "$PWD"
+Requires Paseo 0.18.2 or later.
 
 Go to **Settings → Plugins → Paseo Visualize → Paseo Visualize**. Rules are shared by workspaces on the same daemon. Connected clients apply new rules to open conversations and history. On mobile, open an interactive component in Paseo's HTML file preview.
 
