@@ -19,15 +19,15 @@ const policy = [
   "object-src 'none'",
 ].join("; ");
 
-export function previewDocument(html: string, input?: ComponentInput): string {
-  const data = input ? JSON.stringify(input).replace(/</g, "\\u003c") : null;
+export function previewDocument(html: string, input: ComponentInput): string {
+  const data = JSON.stringify(input).replace(/</g, "\\u003c");
   return [
     "<!doctype html>",
     '<meta http-equiv="Content-Security-Policy" content="' + policy + '">',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     "<style>:root{color-scheme:light dark}body{margin:0}</style>",
-    data === null ? "" : "<script>window.paseoVisualize = Object.freeze(" + data + ");</script>",
+    "<script>window.paseoVisualize = Object.freeze(" + data + ");</script>",
     html.replace(/^\uFEFF/, ""),
   ].join("\n");
 }

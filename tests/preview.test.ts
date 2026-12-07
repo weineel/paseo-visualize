@@ -4,9 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { previewDocument } from "../shared/html.ts";
-import { readReferencedHtml } from "../server/preview.ts";
+import { previewWork } from "../shared/rpc.ts";
+import { checkReferencedHtml } from "../server/preview.ts";
 
-test("auto-reads exact HTML references within the workspace or a daemon setting", async (t) => {
+test("checks scoped HTML references without returning an HTML document", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "visualize-preview-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const repo = join(root, "project");
@@ -18,19 +19,26 @@ test("auto-reads exact HTML references within the workspace or a daemon setting"
   await writeFile(within, "<h1>Inside</h1>");
   await writeFile(outside, "<h1>Outside</h1>");
 
-  assert.equal((await readReferencedHtml(within, [repo])).status, "inline");
-  assert.deepEqual(await readReferencedHtml(outside, [repo]), { status: "outside" });
-  assert.equal((await readReferencedHtml(outside, [repo, peer])).status, "inline");
-  assert.deepEqual(await readReferencedHtml(outside, [repo]), { status: "outside" });
+  assert.deepEqual(await checkReferencedHtml(within, [repo]), { status: "file", path: within });
+  assert.deepEqual(await checkReferencedHtml(outside, [repo]), { status: "outside" });
+  assert.deepEqual(await checkReferencedHtml(outside, [repo, peer]), { status: "file", path: outside });
+  assert.deepEqual(await checkReferencedHtml(outside, [repo]), { status: "outside" });
 
   const redirected = join(repo, "redirect.html");
   await symlink(outside, redirected);
-  assert.deepEqual(await readReferencedHtml(redirected, [repo]), { status: "outside" });
+  assert.deepEqual(await checkReferencedHtml(redirected, [repo]), { status: "outside" });
   const localAlias = join(repo, "alias.html");
   await symlink(within, localAlias);
-  assert.equal((await readReferencedHtml(localAlias, [repo])).status, "inline");
-  assert.equal((await readReferencedHtml(join(repo, "missing.html"), [repo])).status, "error");
-  assert.equal((await readReferencedHtml(repo, [root])).status, "error");
+  assert.deepEqual(await checkReferencedHtml(localAlias, [repo]), { status: "file", path: localAlias });
+  assert.equal((await checkReferencedHtml(join(repo, "missing.html"), [repo])).status, "error");
+  assert.equal((await checkReferencedHtml(repo, [root])).status, "error");
+});
+
+test("the preview RPC supports only the file panel", () => {
+  const input = { agentId: "fixture", rule: { syntax: "fence", name: "score" }, version: "1", payload: "[]" };
+  assert.equal(previewWork.input.safeParse({ ...input, target: "panel" }).success, true);
+  assert.equal(previewWork.input.safeParse({ ...input, target: "inline" }).success, false);
+  assert.equal(previewWork.output.safeParse({ status: "inline", html: "<p>Example</p>" }).success, false);
 });
 
 test("places the document policy first and preserves each preview's independent data", () => {

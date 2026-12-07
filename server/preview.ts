@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import { mkdir, realpath, stat } from "node:fs/promises";
+import { access, constants, mkdir, realpath, stat } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
 import type { RpcInput, RpcOutput } from "@getpaseo/plugin";
 import type { PluginHandlerContext, PluginSettings } from "@getpaseo/plugin/server";
 import { previewDocument } from "../shared/html.ts";
 import { fileReferenceSchema } from "../shared/rules.ts";
 import { previewSettings, previewWork } from "../shared/rpc.ts";
-import { errorCode, errorMessage, isWithin, previewByteLimit, readText, writeAtomic } from "./files.ts";
+import { errorCode, errorMessage, isWithin, previewByteLimit, writeAtomic } from "./files.ts";
 import type { RuleStore } from "./rule-store.ts";
 
 type Input = RpcInput<typeof previewWork>;
@@ -25,7 +25,7 @@ async function directoryPaths(directories: string[]): Promise<string[]> {
   return resolved.filter((path): path is string => path !== null);
 }
 
-export async function readReferencedHtml(file: string, directories: string[]): Promise<Result> {
+export async function checkReferencedHtml(file: string, directories: string[]): Promise<Result> {
   try {
     if (!isAbsolute(file) || !/\.html?$/i.test(file)) {
       return { status: "error", message: "链接须指向 daemon 上的 HTML 文件" };
@@ -34,7 +34,11 @@ export async function readReferencedHtml(file: string, directories: string[]): P
     const roots = await directoryPaths(directories);
     if (!roots.some((root) => isWithin(root, path))) return { status: "outside" };
     if (!/\.html?$/i.test(path)) return { status: "error", message: "链接目标须为 HTML 文件" };
-    return { status: "inline", html: previewDocument(await readText(path)) };
+    const info = await stat(path);
+    if (!info.isFile()) return { status: "error", message: "目标不是普通文件" };
+    if (info.size > previewByteLimit) return { status: "error", message: "文件超过预览大小上限" };
+    await access(path, constants.R_OK);
+    return { status: "file", path: file };
   } catch (error) {
     switch (errorCode(error)) {
       case "ENOENT": case "ENOTDIR":
@@ -63,11 +67,11 @@ export function createPreviewHandler(store: RuleStore, policy: FilePolicy) {
       const workspace = agent.workspaceId ? await paseo.workspaces.ref(agent.workspaceId).refresh() : null;
       const settings = await policy.read();
       const directories = settings.status === "ready" ? settings.values.directories : [];
-      const result = await readReferencedHtml(reference.data.path, [
+      const result = await checkReferencedHtml(reference.data.path, [
         ...(workspace ? [workspace.workspaceDirectory] : []),
         ...directories,
       ]);
-      // Ignore an in-flight response if the settings changed during the read.
+      // Ignore an in-flight result if the configured directories changed during the check.
       if ((await policy.read()).revision !== settings.revision) {
         return { status: "error", message: "读取范围有更新，请重试" };
       }
@@ -79,8 +83,6 @@ export function createPreviewHandler(store: RuleStore, policy: FilePolicy) {
       syntax: entry.rule.syntax, name: entry.rule.name, payload: input.payload,
     });
     if (Buffer.byteLength(html) > previewByteLimit) return { status: "error", message: "生成的预览超过大小上限" };
-    if (input.target === "inline") return { status: "inline", html };
-
     const directory = join(store.directory, "previews");
     await mkdir(directory, { recursive: true, mode: 0o700 });
     const digest = createHash("sha256").update(input.agentId + "\n" + html).digest("hex");

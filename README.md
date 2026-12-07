@@ -1,8 +1,8 @@
 # Paseo Visualize
 
-Paseo 在 Agent 回复中展示 Codex `visualize` 和自定义具名块，按原来的顺序保留正文。在桌面可直接操作预览，手机可在 Paseo 的文件面板操作并返回对话。
+Paseo 在 Agent 回复中展示 Codex `visualize` 和自定义具名块，按原来的顺序保留正文。点击卡片上的「用 Paseo 打开」，可在桌面或手机的 Paseo 文件面板操作交互预览并返回对话。
 
-![Paseo 对话中 Codex Visualize 生成的构建耗时图表](assets/codex-visualize.png)
+![Paseo 文件面板中 Codex Visualize 生成的构建耗时图表](assets/codex-visualize.png)
 
 ## 安装
 
@@ -20,11 +20,11 @@ Paseo 在 Agent 回复中展示 Codex `visualize` 和自定义具名块，按原
 
 ## 在 Paseo 中配置
 
-打开设置页可以添加、编辑、停用或删除规则。匹配选项为 **Codex 块**和 **Markdown 围栏**，名称精确匹配。同一语法和名称只能对应一条规则。预置的 Codex `visualize` 读取消息引用的 HTML 文件。
+打开设置页可以添加、编辑、停用或删除规则。匹配选项为 **Codex 块**和 **Markdown 围栏**，名称精确匹配。同一语法和名称只能对应一条规则。预置的 Codex `visualize` 识别消息引用的 HTML 文件。
 
 在 **Tools & prompts** 启用 Paseo 工具注入后，新开或重新打开会话，即可让 Agent 通过 `visualize_rules` 读规则和修订号，用 `visualize_save_rule` 保存规则和 HTML。编辑已有规则时，`change.previous` 填写原规则的 `syntax` 和 `name`。Paseo 会按当前 Agent 的权限配置处理工具调用。规则变更会更新已打开的历史，停用规则后对应片段回到原文。
 
-打开 `visualize` 回复时，插件仅自动读取该消息所属工作区及设置页中添加的目录。每行填写一个 daemon 上的绝对路径，附加目录适用于它的所有工作区。超出范围的引用可点「用 Paseo 打开」。手机读取的是连接的 daemon 上的文件。
+对话中的卡片显示文件状态和打开入口。插件检查该消息所属工作区及设置页中添加的目录。每行填写一个 daemon 上的绝对路径，附加目录适用于它的所有工作区。点击「用 Paseo 打开」后，Paseo 从连接的 daemon 加载 HTML 并运行预览脚本。桌面和 Web 的文件面板中，打开后的 HTML 可以通过框架内导航发起外部请求。
 
 ## 让独立 Agent 编辑
 
@@ -65,7 +65,7 @@ Paseo 在 Agent 回复中展示 Codex `visualize` 和自定义具名块，按原
 
 匹配在完整标记或围栏闭合后发生。行内代码、普通代码围栏内的 Codex 标记会按 Markdown 展示。演示已注册围栏时可在外层使用一层更长的 Markdown 围栏。
 
-桌面在独立的 HTML 文档中运行脚本。手机使用 Paseo 的内置文件预览，组件和某条消息的数据会生成一份自包含 HTML 文档。组件应内嵌依赖，预览无需额外网络资源。文件超过 1 MiB 自动读取上限时，原始引用仍可通过宿主文件面板打开。
+组件和当前消息的数据会生成一份自包含 HTML 文档，由 Paseo 的内置文件预览打开。组件应内嵌依赖。原始引用超出目录范围或 1 MiB 检查上限时，仍可手动进入宿主文件面板。
 
 ## 开发
 

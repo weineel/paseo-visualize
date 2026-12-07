@@ -6,7 +6,6 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { fileReferenceSchema } from "../shared/rules.ts";
 import { previewWork } from "../shared/rpc.ts";
 import type { BlockData } from "../shared/timeline.ts";
-import { canPreviewInline, WebPreview } from "./web.ts";
 
 type OpenFile = (workspaceId: string, path: string) => void;
 
@@ -32,15 +31,14 @@ export function VisualizeBlock({
   const [refresh, setRefresh] = useState(0);
   const [linkError, setLinkError] = useState<string>();
   const { rule, version } = data.rule;
-  const inline = canPreviewInline();
   const parsed = rule.renderer.type === "file" ? fileReferenceSchema.safeParse(data.payload) : null;
   const file = parsed?.success ? parsed.data : null;
-  const request = file && !inline ? null : JSON.stringify({
+  const request = JSON.stringify({
     agentId,
     rule: { syntax: rule.syntax, name: rule.name },
     version,
     payload: data.payload,
-    target: inline ? "inline" : "panel",
+    target: "panel",
   });
   const key = [request, file ? data.filePolicyRevision : "", refresh].join("\0");
   const [result, setResult] = useState<{
@@ -49,7 +47,6 @@ export function VisualizeBlock({
   }>();
 
   useEffect(() => {
-    if (!request) return;
     let current = true;
     void prepare(previewWork.input.parse(JSON.parse(request))).then((value) => {
       if (current) setResult({ key, value });
@@ -62,8 +59,7 @@ export function VisualizeBlock({
   const value = result?.key === key ? result.value : undefined;
   const path = file?.path ?? (value?.status === "file" ? value.path : undefined);
   const title = file?.title || (file ? displayName(file.path) : rule.name);
-  const status = value?.status === "outside" ? "文件位于自动预览范围外" : value?.status === "error" ? value.message : undefined;
-  const loading = request !== null && !value;
+  const status = value?.status === "outside" ? "文件位于检查目录外" : value?.status === "error" ? value.message : undefined;
   const colors = theme.colors;
 
   function openPanel(path: string) {
@@ -80,10 +76,10 @@ export function VisualizeBlock({
     <View testID="paseo-visualize-block" style={{ borderColor: colors.border, borderWidth: 1, borderRadius: 8, overflow: "hidden" }}>
       <View style={{ paddingHorizontal: 12, paddingVertical: 8, gap: 6, backgroundColor: colors.surface1 }}>
         <Text accessibilityRole="header" style={{ fontWeight: "600", color: colors.foreground }}>{title}</Text>
-        {file && title !== displayName(file.path) && (status || !inline)
+        {file && title !== displayName(file.path)
           ? <Text selectable style={{ color: colors.foregroundMuted }}>{displayName(file.path)}</Text>
           : null}
-        {loading ? <ActivityIndicator accessibilityLabel="加载预览" color={colors.accent} /> : null}
+        {!value ? <ActivityIndicator accessibilityLabel="准备预览" color={colors.accent} /> : null}
         {status ? <Text accessibilityLiveRegion="polite" style={{ color: colors.foregroundMuted }}>{status}</Text> : null}
         {linkError ? <Text accessibilityLiveRegion="polite" style={{ color: colors.statusDanger }}>{linkError}</Text> : null}
         {path && (openFile && workspaceId && !linkError
@@ -95,7 +91,6 @@ export function VisualizeBlock({
           </Pressable>
         ) : null}
       </View>
-      {value?.status === "inline" ? <WebPreview html={value.html} title={title} wide={file?.mode === "wide"} /> : null}
     </View>
   );
 }

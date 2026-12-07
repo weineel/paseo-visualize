@@ -32,9 +32,9 @@ function PreviewDirectories({ theme }: Pick<PluginSurfaceProps, "theme">) {
   }
 
   return (
-    <SettingsSection title="HTML 自动预览目录">
+    <SettingsSection title="HTML 文件检查目录">
       <SettingsCard>
-        <SettingsRow label="附加目录" hint="每行一个 daemon 上的绝对路径。消息所属工作区始终在自动预览范围内。">
+        <SettingsRow label="附加目录" hint="每行一个 daemon 上的绝对路径。消息所属工作区始终在检查范围内。">
           <TextInput
             accessibilityLabel="附加目录" testID="visualize-directories" multiline autoCapitalize="none" autoCorrect={false}
             editable={settings.status === "ready" && !settings.saving}

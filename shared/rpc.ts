@@ -33,10 +33,9 @@ export const previewWork = defineRpc({
     rule: keySchema,
     version: z.string(),
     payload: blockPayloadSchema,
-    target: z.enum(["inline", "panel"]),
+    target: z.literal("panel"),
   }),
   output: z.discriminatedUnion("status", [
-    z.object({ status: z.literal("inline"), html: z.string() }),
     z.object({ status: z.literal("file"), path: z.string() }),
     z.object({ status: z.literal("outside") }),
     z.object({ status: z.literal("error"), message: z.string() }),
