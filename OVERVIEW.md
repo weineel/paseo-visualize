@@ -8,7 +8,7 @@ Go to **Settings → Plugins → Paseo Visualize → Paseo Visualize**. Rules ar
 
 The plugin uses Paseo's agent tools to let an agent create and edit rules. Enable **Inject tools into agents** under **Tools & prompts**, then start or reopen an agent. Ask it to call `visualize_rules` before saving with `visualize_save_rule`.
 
-The daemon checks referenced HTML paths against the message's workspace and directories you add in settings. Timeline cards receive file status and paths. Paseo loads the HTML from the connected daemon when you choose to open the file. On desktop and web, an opened document can initiate an external request by navigating its frame. The plugin sends its requests to the connected Paseo daemon.
+The daemon checks referenced HTML paths against the message's workspace and directories you add in settings. A card offers to open the file after the check passes and uses the path returned by the daemon. Paseo loads the HTML from the connected daemon when you choose to open the file. On desktop and web, an opened document can initiate an external request by navigating its frame. The plugin sends its requests to the connected Paseo daemon.
 
 Rule definitions and renderer HTML are stored on the daemon. When an agent requests a rule, the tool response can include that rule's HTML and is handled by the agent provider as part of the conversation.
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -19,9 +19,10 @@ test("checks scoped HTML references without returning an HTML document", async (
   await writeFile(within, "<h1>Inside</h1>");
   await writeFile(outside, "<h1>Outside</h1>");
 
-  assert.deepEqual(await checkReferencedHtml(within, [repo]), { status: "file", path: within });
+  const checkedPath = await realpath(within);
+  assert.deepEqual(await checkReferencedHtml(within, [repo]), { status: "file", path: checkedPath });
   assert.deepEqual(await checkReferencedHtml(outside, [repo]), { status: "outside" });
-  assert.deepEqual(await checkReferencedHtml(outside, [repo, peer]), { status: "file", path: outside });
+  assert.deepEqual(await checkReferencedHtml(outside, [repo, peer]), { status: "file", path: await realpath(outside) });
   assert.deepEqual(await checkReferencedHtml(outside, [repo]), { status: "outside" });
 
   const redirected = join(repo, "redirect.html");
@@ -29,7 +30,7 @@ test("checks scoped HTML references without returning an HTML document", async (
   assert.deepEqual(await checkReferencedHtml(redirected, [repo]), { status: "outside" });
   const localAlias = join(repo, "alias.html");
   await symlink(within, localAlias);
-  assert.deepEqual(await checkReferencedHtml(localAlias, [repo]), { status: "file", path: localAlias });
+  assert.deepEqual(await checkReferencedHtml(localAlias, [repo]), { status: "file", path: checkedPath });
   assert.equal((await checkReferencedHtml(join(repo, "missing.html"), [repo])).status, "error");
   assert.equal((await checkReferencedHtml(repo, [root])).status, "error");
 });

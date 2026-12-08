@@ -38,7 +38,7 @@ export async function checkReferencedHtml(file: string, directories: string[]): 
     if (!info.isFile()) return { status: "error", message: "目标不是普通文件" };
     if (info.size > previewByteLimit) return { status: "error", message: "文件超过预览大小上限" };
     await access(path, constants.R_OK);
-    return { status: "file", path: file };
+    return { status: "file", path };
   } catch (error) {
     switch (errorCode(error)) {
       case "ENOENT": case "ENOTDIR":

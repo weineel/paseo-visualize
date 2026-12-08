@@ -57,7 +57,7 @@ export function VisualizeBlock({
   }, [key, request, prepare]);
 
   const value = result?.key === key ? result.value : undefined;
-  const path = file?.path ?? (value?.status === "file" ? value.path : undefined);
+  const path = value?.status === "file" ? value.path : undefined;
   const title = file?.title || (file ? displayName(file.path) : rule.name);
   const status = value?.status === "outside" ? "文件位于检查目录外" : value?.status === "error" ? value.message : undefined;
   const colors = theme.colors;
@@ -85,7 +85,7 @@ export function VisualizeBlock({
         {path && (openFile && workspaceId && !linkError
           ? <Pressable accessibilityRole="button" onPress={() => openPanel(path)}><Text style={{ color: colors.accent }}>用 Paseo 打开</Text></Pressable>
           : <Markdown>{fileLink(path)}</Markdown>)}
-        {!path && value?.status === "error" ? (
+        {value?.status === "error" ? (
           <Pressable accessibilityRole="button" onPress={() => setRefresh((previous) => previous + 1)}>
             <Text style={{ color: colors.accent }}>重试</Text>
           </Pressable>
